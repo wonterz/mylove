@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I love you Polya❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .terminal {
+            width: 100%;
+            max-width: 600px;
+            height: 450px;
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .terminal-header {
+            background-color: #2d2d2d;
+            padding: 10px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-size: 14px;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+        }
+        .buttons {
+            display: flex;
+            gap: 5px;
+            margin-right: 15px;
+        }
+        .btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .btn-red { background-color: #ff5f56; }
+        .btn-yellow { background-color: #ffbd2e; }
+        .btn-green { background-color: #27c93f; }
+
+        .terminal-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .status-text {
+            color: #ff2a74;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .action-btn {
+            background-color: #ff2a74;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.3s;
+            z-index: 10;
+        }
+        .action-btn:hover {
+            background-color: #e0165c;
+        }
+        /* Контейнер для летающих слов */
+        #heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .love-text {
+            position: absolute;
+            color: #ff2a74;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 2s ease-in-out;
+            text-shadow: 0 0 5px rgba(255, 42, 116, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal">
+        <div class="terminal-header">
+            <div class="buttons">
+                <div class="btn btn-red"></div>
+                <div class="btn btn-yellow"></div>
+                <div class="btn btn-green"></div>
+            </div>
+            <span>I love you Polya❤️</span>
+        </div>
+        <div class="terminal-body" id="term-body">
+            <div id="init-screen">
+                <div class="status-text">[system] Initializing heart.PROTOCOL_v2.0...<br>[status] 1 encrypted package found for you.</div>
+                <button class="action-btn" onclick="startAnimation()">Decrypt Message</button>
+            </div>
+            <div id="heart-container"></div>
+        </div>
+    </div>
+
+    <script>
+        function startAnimation() {
+            // Скрываем кнопку и начальный текст
+            document.getElementById('init-screen').style.display = 'none';
+            
+            const container = document.getElementById('heart-container');
+            const totalWords = 180; // Количество надписей для сборки сердца
+            const wordsList = [];
+
+            // Формула сердца для координат
+            function getHeartX(t) {
+                return 16 * Math.pow(Math.sin(t), 3);
+            }
+            function getHeartY(t) {
+                return 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+            }
+
+            // 1. Создаем элементы в случайных позициях
+            for (let i = 0; i < totalWords; i++) {
+                const span = document.createElement('span');
+                span.className = 'love-text';
+                span.innerText = 'I love you';
+                
+                // Начальная случайная позиция внутри терминала
+                const startX = Math.random() * 80 + 10; 
+                const startY = Math.random() * 80 + 10;
+                
+                span.style.left = startX + '%';
+                span.style.top = startY + '%';
+                
+                container.appendChild(span);
+                wordsList.push(span);
+
+                // Плавно проявляем в случайном порядке
+                setTimeout(() => {
+                    span.style.opacity = '0.7';
+                }, Math.random() * 1000);
+            }
+
+            // 2. Через 1.5 секунды собираем их в форму сердца
+            setTimeout(() => {
+                const width = container.offsetWidth;
+                const height = container.offsetHeight;
+                
+                wordsList.forEach((span, index) => {
+                    // Распределяем шаг t от 0 до 2*PI
+                    const t = (index / totalWords) * 2 * Math.PI;
+                    
+                    // Получаем координаты по формуле сердца
+                    let x = getHeartX(t);
+                    let y = getHeartY(t);
+                    
+                    // Масштабируем и центрируем (коэффициенты подобраны под размер окна)
+                    const finalX = (width / 2) + x * 10 - 30; 
+                    const finalY = (height / 2) - y * 9 - 10; // Минус, так как ось Y в браузере идет вниз
+
+                    span.style.left = finalX + 'px';
+                    span.style.top = finalY + 'px';
+                    span.style.opacity = '1';
+                    span.style.fontSize = '11px';
+                    // Добавляем красивое свечение в конце
+                    span.style.textShadow = '0 0 8px #ff2a74, 0 0 15px #ff2a74';
+                });
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
